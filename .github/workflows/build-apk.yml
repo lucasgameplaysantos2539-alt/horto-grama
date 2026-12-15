@@ -24,9 +24,6 @@ jobs:
           npm ci
           npm test
           APK=1 npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
       - name: Colocar o app dentro do Android
         run: |
@@ -61,10 +58,10 @@ jobs:
       - name: Publicar release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Horto Grama v1.0.${{ github.run_number }}
+          tag_name: v2.0.${{ github.run_number }}
+          name: Horto Grama v2.0.${{ github.run_number }}
           body: |
-            APK do app **Horto · Grama** (controle de estoque e vendas de grama).
+            APK do app **Horto · Grama** (controle de estoque e vendas de grama) — sem login, sem senha, funciona offline.
             Baixe o arquivo **HortoGrama.apk** abaixo e instale no celular Android.
             Também funciona direto no navegador: https://lucasgameplaysantos2539-alt.github.io/horto-grama/
           files: HortoGrama.apk

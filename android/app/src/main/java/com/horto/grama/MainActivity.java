@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -23,11 +25,14 @@ import java.io.FileOutputStream;
 /**
  * Casca Android do app "Horto · Grama". O app web (pasta dist/) fica dentro do
  * APK e é servido em https://appassets.androidplatform.net/assets/ — assim ele
- * funciona como um site https normal e conversa com o Supabase.
+ * funciona como um site https normal. Os dados ficam salvos no próprio celular
+ * (armazenamento do WebView), sem login e sem internet.
  */
 public class MainActivity extends Activity {
     private static final String INICIO = "https://appassets.androidplatform.net/assets/index.html";
+    private static final int ESCOLHER_ARQUIVO = 1001;
     private WebView web;
+    private ValueCallback<Uri[]> arquivoCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,11 +65,42 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // Permite escolher um arquivo (ex.: restaurar backup) com <input type="file">.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (arquivoCallback != null) arquivoCallback.onReceiveValue(null);
+                arquivoCallback = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Escolha o arquivo de backup"), ESCOLHER_ARQUIVO);
+                } catch (ActivityNotFoundException e) {
+                    arquivoCallback = null;
+                    Toast.makeText(MainActivity.this, "Nenhum app para escolher arquivos.", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Ponte(), "Android");
         setContentView(web);
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(INICIO);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == ESCOLHER_ARQUIVO) {
+            if (arquivoCallback != null) {
+                arquivoCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                arquivoCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override

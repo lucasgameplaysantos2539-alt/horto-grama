@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { salvarConfig, listarMovimentacoes } from '../lib/api.js';
-import { supabase, lerConexao, esquecerConexao } from '../lib/supabase.js';
 import { formatarMoeda, m2ParaTapetes, parseNumero, tapetesParaM2, formatarDataHora } from '../lib/calc.js';
-import { Botao, Campo, Topo } from '../ui.jsx';
-import { limparDemo } from '../lib/demo.js';
+import { Botao, BotaoArquivo, Campo, Modal, Topo } from '../ui.jsx';
+import { restaurarBackup, apagarTudo, marcarBackup, ultimoBackup } from '../lib/local.js';
 
 export default function Config({ estoque, atualizar, avisar, voltar }) {
   const [preco, setPreco] = useState((estoque.preco_m2_centavos / 100).toFixed(2).replace('.', ','));
@@ -11,6 +10,7 @@ export default function Config({ estoque, atualizar, avisar, voltar }) {
   const [salvando, setSalvando] = useState(false);
   const [baixando, setBaixando] = useState('');
   const [erro, setErro] = useState('');
+  const [modal, setModal] = useState(null);
 
   const precoCent = Math.round(parseNumero(preco) * 100);
   const salvar = async () => {
@@ -32,11 +32,25 @@ export default function Config({ estoque, atualizar, avisar, voltar }) {
       const ex = await import('../lib/export.js');
       if (tipo === 'json') ex.backupJson(estoque, movs);
       else await ex.excelMovimentacoes(movs, `backup-horto-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      localStorage.setItem('horto.ultimoBackup', new Date().toISOString());
+      if (tipo === 'json') marcarBackup();
     } catch (e) { avisar(e.message, { tipo: 'erro' }); }
     setBaixando('');
   };
-  const ultimo = localStorage.getItem('horto.ultimoBackup');
+  const ultimo = ultimoBackup();
+
+  const pedirRestauracao = (texto) => setModal(
+    <Modal titulo="Restaurar backup?" confirmar="Restaurar" perigo
+      texto="Os dados atuais deste celular serão trocados pelos dados do backup. Se tiver dúvida, faça um backup antes."
+      onFechar={() => setModal(null)}
+      onConfirmar={async () => { const r = restaurarBackup(texto); await atualizar(); avisar(`Backup restaurado: ${r.movimentacoes} movimentações.`, { tipo: 'ok' }); }} />,
+  );
+  const pedirApagar = () => setModal(
+    <Modal titulo="Apagar todos os dados?" confirmar="Apagar tudo" perigo obrigatorio
+      texto="O estoque e todo o histórico deste celular serão apagados. Isso não pode ser desfeito. Para confirmar, escreva APAGAR."
+      rotuloCampo="Escreva APAGAR"
+      onFechar={() => setModal(null)}
+      onConfirmar={async (v) => { if (v.toUpperCase() !== 'APAGAR') throw new Error('Escreva APAGAR para confirmar.'); apagarTudo(); window.location.hash = ''; window.location.reload(); }} />,
+  );
 
   return (
     <>
@@ -53,24 +67,18 @@ export default function Config({ estoque, atualizar, avisar, voltar }) {
         <Botao carregando={salvando} onClick={salvar}>Salvar</Botao>
 
         <h3 className="secao">Backup e exportação</h3>
-        <p className="texto-suave">Os dados ficam salvos com segurança no Supabase. Baixe também uma cópia de tempos em tempos.{ultimo && <> Último backup: <b>{formatarDataHora(ultimo)}</b>.</>}</p>
+        <p className="texto-suave">Os dados ficam salvos só neste celular, sem login. Se o app for desinstalado ou o celular quebrar, eles se perdem — faça um backup toda semana e guarde no WhatsApp ou no Google Drive.{ultimo ? <> Último backup: <b>{formatarDataHora(ultimo)}</b>.</> : <> <b>Você ainda não fez nenhum backup.</b></>}</p>
         <div className="botoes-linha">
-          <Botao variante="secundario" carregando={baixando === 'json'} onClick={() => backup('json')}>💾 Backup (JSON)</Botao>
+          <Botao variante="secundario" carregando={baixando === 'json'} onClick={() => backup('json')}>💾 Fazer backup</Botao>
           <Botao variante="secundario" carregando={baixando === 'xlsx'} onClick={() => backup('xlsx')}>📗 Tudo em Excel</Botao>
         </div>
+        <BotaoArquivo onTexto={pedirRestauracao}>📂 Restaurar backup</BotaoArquivo>
 
-        <h3 className="secao">Conta</h3>
-        {lerConexao()?.origem !== 'demo' && <p className="texto-suave">Conectado ao projeto <b>{lerConexao()?.url.replace('https://', '')}</b></p>}
-        {lerConexao()?.origem === 'demo' ? (<>
-          <p className="texto-suave">Você está no <b>modo demonstração</b>. Para usar de verdade, conecte o seu projeto do Supabase (veja o README).</p>
-          <Botao onClick={() => { esquecerConexao(); window.location.hash = ''; window.location.reload(); }}>Conectar ao Supabase</Botao>
-          <button className="link suave" onClick={() => { limparDemo(); window.location.hash = ''; window.location.reload(); }}>Apagar dados de demonstração</button>
-        </>) : <Botao variante="secundario" onClick={async () => { await supabase().auth.signOut(); window.location.hash = ''; }}>Sair</Botao>}
-        {lerConexao()?.origem === 'aparelho' && (
-          <button className="link suave" onClick={async () => { await supabase().auth.signOut(); esquecerConexao(); window.location.reload(); }}>Desconectar deste projeto do Supabase</button>
-        )}
-        <p className="texto-suave centro-texto versao">Horto · Grama v1.0</p>
+        <h3 className="secao">Dados</h3>
+        <button className="link suave" onClick={pedirApagar}>Apagar todos os dados deste celular</button>
+        <p className="texto-suave centro-texto versao">Horto · Grama v2.0 · sem login, funciona offline</p>
       </main>
+      {modal}
     </>
   );
 }

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { lerConexao, supabase } from './lib/supabase.js';
+import { protegerDados } from './lib/local.js';
 import { lerEstoque, dadosDoDia, dadosDoMes, ultimasMovimentacoes } from './lib/api.js';
 import { hojeISO, mesISO } from './lib/calc.js';
 import { resumoVendas } from './lib/reports.js';
 import { Toast } from './ui.jsx';
-import Conexao from './screens/Conexao.jsx';
-import Login from './screens/Login.jsx';
 import EstoqueInicial from './screens/EstoqueInicial.jsx';
 import Painel from './screens/Painel.jsx';
 import Saida from './screens/Saida.jsx';
@@ -19,8 +17,6 @@ import Config from './screens/Config.jsx';
 const telaAtual = () => window.location.hash.replace('#', '') || 'painel';
 
 export default function App() {
-  const [conexao, setConexao] = useState(lerConexao());
-  const [sessao, setSessao] = useState(undefined); // undefined = carregando
   const [estoque, setEstoque] = useState(undefined);
   const [resumo, setResumo] = useState(null);
   const [tela, setTela] = useState(telaAtual());
@@ -47,14 +43,7 @@ export default function App() {
   const avisar = useCallback((texto, extra = {}) => setToast({ texto, ...extra, id: Date.now() }), []);
   const fecharToast = useCallback(() => setToast(null), []);
 
-  useEffect(() => {
-    if (!conexao) return;
-    if (conexao.origem === 'demo') { setSessao({ demo: true }); return; }
-    const sb = supabase();
-    sb.auth.getSession().then(({ data }) => setSessao(data.session));
-    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSessao(s));
-    return () => sub.subscription.unsubscribe();
-  }, [conexao]);
+  useEffect(() => { protegerDados(); }, []);
 
   const atualizar = useCallback(async () => {
     try {
@@ -71,24 +60,21 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => { if (sessao) atualizar(); }, [sessao, atualizar]);
+  useEffect(() => { atualizar(); }, [atualizar]);
   useEffect(() => {
-    const f = () => { if (document.visibilityState === 'visible' && sessao) atualizar(); };
+    const f = () => { if (document.visibilityState === 'visible') atualizar(); };
     document.addEventListener('visibilitychange', f);
     return () => document.removeEventListener('visibilitychange', f);
-  }, [sessao, atualizar]);
+  }, [atualizar]);
 
   let conteudo;
-  if (!conexao) conteudo = <Conexao onPronto={() => setConexao(lerConexao())} />;
-  else if (sessao === undefined) conteudo = <Carregando />;
-  else if (!sessao) conteudo = <Login onTrocarConexao={() => setConexao(null)} />;
-  else if (estoque === undefined) conteudo = erroCarga ? <ErroCarga msg={erroCarga} onTentar={atualizar} /> : <Carregando />;
-  else if (estoque === null) conteudo = erroCarga ? <ErroCarga msg={erroCarga} onTentar={atualizar} /> : <EstoqueInicial onPronto={async () => { await atualizar(); avisar('Estoque inicial cadastrado! 🌱', { tipo: 'ok' }); }} />;
+  if (estoque === undefined) conteudo = erroCarga ? <ErroCarga msg={erroCarga} onTentar={atualizar} /> : <Carregando />;
+  else if (estoque === null) conteudo = erroCarga ? <ErroCarga msg={erroCarga} onTentar={atualizar} /> : <EstoqueInicial onPronto={async (msg) => { await atualizar(); avisar(msg || 'Estoque inicial cadastrado! 🌱', { tipo: 'ok' }); }} />;
   else {
     const p = { estoque, resumo, atualizar, avisar, ir, voltar };
     const telas = { saida: Saida, entrada: Entrada, ajuste: Ajuste, relatorios: Relatorios, historico: Historico, config: Config };
     const Tela = telas[tela] || Painel;
-    conteudo = <>{conexao.origem === 'demo' && <div className="faixa-demo">Modo demonstração — dados só neste aparelho. <button onClick={() => ir('config')}>Usar banco real</button></div>}{erroCarga && <div className="faixa-erro" onClick={atualizar}>⚠️ {erroCarga} — toque para tentar de novo</div>}<Tela key={tela} {...p} /></>;
+    conteudo = <>{erroCarga && <div className="faixa-erro" onClick={atualizar}>⚠️ {erroCarga} — toque para tentar de novo</div>}<Tela key={tela} {...p} /></>;
   }
 
   return (

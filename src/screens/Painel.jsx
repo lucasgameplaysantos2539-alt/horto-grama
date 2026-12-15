@@ -1,6 +1,7 @@
 import { formatarM2, formatarTapetes, formatarMoeda, nomeMes, mesISO } from '../lib/calc.js';
 import { Cartao, Topo } from '../ui.jsx';
 import Movimento, { useEstorno } from './Movimento.jsx';
+import { diasSemBackup } from '../lib/local.js';
 
 export default function Painel({ estoque, resumo, atualizar, avisar, ir }) {
   const [modal, abrirEstorno] = useEstorno({ avisar, atualizar });
@@ -8,11 +9,19 @@ export default function Painel({ estoque, resumo, atualizar, avisar, ir }) {
   const baixo = estoque.alerta_minimo_tapetes > 0 && saldo <= estoque.alerta_minimo_tapetes;
   const hoje = resumo?.hoje || { tapetes: 0, valor: 0, quantidade: 0 };
   const mes = resumo?.mes || { tapetes: 0, valor: 0, quantidade: 0 };
+  const dias = diasSemBackup();
+  const lembrarBackup = (resumo?.ultimas?.length || 0) > 1 && (dias === null || dias >= 7);
 
   return (
     <>
       <Topo titulo="Horto · Grama" direita={<button className="topo-icone" onClick={() => ir('config')} aria-label="Configurações">⚙️</button>} />
       <main className="conteudo">
+        {lembrarBackup && (
+          <button className="aviso-backup" onClick={() => ir('config')}>
+            <span>💾</span>
+            <span><b>{dias === null ? 'Faça seu primeiro backup' : `Último backup há ${dias} dias`}</b><small>Os dados ficam só neste celular. Toque para salvar uma cópia.</small></span>
+          </button>
+        )}
         <section className={`estoque-hero ${baixo ? 'baixo' : ''}`}>
           <span className="estoque-rotulo">Estoque atual</span>
           <strong className="estoque-m2">{formatarM2(saldo, false)}<small> m²</small></strong>

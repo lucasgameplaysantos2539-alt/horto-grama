@@ -155,3 +155,22 @@ export const ROTULO_TIPO = {
   inicial: 'Estoque inicial', entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste', estorno: 'Estorno',
 };
 export const ICONE_TIPO = { inicial: '🌱', entrada: '🚚', saida: '🛒', ajuste: '⚖️', estorno: '↩️' };
+
+/** Botão que abre um arquivo de backup (.json) e chama onTexto(conteúdo). */
+export function BotaoArquivo({ children, onTexto, variante = 'secundario', carregando }) {
+  const ref = useRef();
+  const escolher = (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const leitor = new FileReader();
+    leitor.onload = () => onTexto(String(leitor.result));
+    leitor.readAsText(f);
+  };
+  return (
+    <>
+      <Botao variante={variante} carregando={carregando} onClick={() => ref.current?.click()} type="button">{children}</Botao>
+      <input ref={ref} type="file" accept=".json,application/json,text/plain,*/*" onChange={escolher} hidden />
+    </>
+  );
+}

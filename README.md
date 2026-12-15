@@ -4,7 +4,7 @@ Aplicativo web (PWA) para controlar o estoque e as vendas de grama de um horto, 
 
 - **Preço:** R$ 14,90 por m² · **1 m² = 4 tapetes** (R$ 3,725 por tapete)
 - O valor é sempre calculado pelos m² e arredondado para 2 casas (ex.: 7 m² = 28 tapetes = **R$ 104,30**)
-- Banco de dados **Supabase** (Postgres), com login e segurança por usuário
+- **Sem login e sem senha:** os dados ficam salvos no próprio celular e o app funciona **sem internet**
 - Instalável na tela inicial do Android
 
 ## Baixar
@@ -26,7 +26,7 @@ Cada push na `main` gera um APK novo em Releases e atualiza o site.
 | **Relatório mensal** | Totais, média diária, dias de maior movimento, gráfico por dia · **PDF e Excel** |
 | **Histórico** | Todas as movimentações, filtro por período, tipo e busca · Excel |
 | **Ajustar estoque** | Conferência física: informa o real, o app calcula a diferença e exige justificativa |
-| **Configurações** | Preço do m², alerta de estoque baixo, backup (JSON / Excel), sair |
+| **Configurações** | Preço do m², alerta de estoque baixo, backup (JSON / Excel), **restaurar backup**, apagar dados |
 
 ### Extras de qualidade de vida
 - **Desfazer** logo após registrar uma venda (gera estorno, sem apagar nada)
@@ -35,48 +35,20 @@ Cada push na `main` gera um APK novo em Releases e atualiza o site.
 - Aceita vírgula (`7,5`) e só permite múltiplos de 0,25 m² (1 tapete)
 - **Alerta de estoque baixo** configurável (o painel fica laranja)
 - **Estorno** de qualquer saída, entrada ou ajuste, com motivo obrigatório — o original continua no histórico
-- **Modo demonstração** para testar o app sem configurar nada
+- **Lembrete de backup** no painel quando passa 7 dias sem backup
+- **Restaurar backup** na primeira tela (para trocar de celular) e nas Configurações
 - Botão "voltar" do Android funciona entre as telas
 
-## Como colocar para funcionar (uma vez, ~10 minutos)
+## Como usar
 
-### 1. Criar o banco no Supabase (gratuito)
-1. Crie uma conta em <https://supabase.com> e clique em **New project**.
-2. No projeto, abra **SQL Editor → New query**, cole todo o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
-3. Em **Authentication → Sign In / Providers → Email**, é recomendado **desativar "Confirm email"** (assim não precisa confirmar por e-mail).
-4. Em **Project Settings → API** copie a **Project URL** e a chave **anon / publishable**.
+1. Baixe e instale o **HortoGrama.apk** (link acima). Se o Android perguntar, permita instalar de fonte desconhecida.
+2. Abra o app e informe o estoque inicial. Pronto — não precisa de conta, e-mail nem senha.
+3. Faça um **backup** de vez em quando (Configurações → Fazer backup) e guarde no WhatsApp ou Google Drive. Os dados ficam só no celular: se desinstalar o app, eles se perdem.
+4. Para atualizar o app, instale o APK novo **por cima**, sem desinstalar.
 
-### 2. Abrir o app no celular
-1. Acesse o link do app no Chrome do Android.
-2. Cole a URL e a chave do Supabase → **Conectar**.
-3. Toque em **Primeiro acesso? Criar usuário**, crie seu e-mail e senha.
-4. Depois de criar o seu usuário, volte ao Supabase em **Authentication → Sign In / Providers** e **desative "Allow new users to sign up"** — assim ninguém mais consegue criar conta.
-5. No menu do Chrome (⋮) toque em **Adicionar à tela inicial / Instalar app**.
-
-> A chave "anon/publishable" é pública por natureza; seus dados são protegidos pelo login e pelas regras de segurança (RLS) do banco. Nunca use a chave `service_role` no app.
-
-## Como os dados ficam seguros e consistentes
-- O app **não escreve direto nas tabelas**. Toda venda, entrada, ajuste e estorno passa por funções do banco que **travam o saldo**, validam e gravam saldo + movimentação **na mesma transação** — o estoque nunca fica negativo nem diverge do histórico.
+## Como os dados ficam consistentes
 - Quantidades são guardadas em **tapetes (inteiros)** e valores em **centavos (inteiros)** — sem erros de arredondamento.
-- **Nada é apagado.** Erros são corrigidos com estorno, que aponta para a movimentação original.
-- Cada usuário só enxerga os próprios dados (Row Level Security).
-- Backup: o Supabase guarda o banco, e em **Configurações** você baixa uma cópia completa em JSON ou Excel.
+- O estoque nunca fica negativo, e nada é apagado: correções viram **estorno** e ficam no histórico.
+- A restauração confere o backup inteiro antes de trocar os dados; se algo não bater, nada é alterado.
 
-## Desenvolvimento
-
-```bash
-npm install
-npm run dev      # abre em http://localhost:5173
-npm test         # testes de cálculo + testes do banco (schema.sql roda num Postgres embutido)
-npm run build
-```
-
-Opcional: crie `.env` a partir de `.env.example` para o app já abrir conectado. No GitHub, o mesmo pode ser feito em **Settings → Secrets and variables → Actions → Variables** (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
-
-Cada push na branch `main` roda os testes e publica no **GitHub Pages** automaticamente.
-
-### Testes obrigatórios (todos passando)
-Estoque inicial 100 m² → venda 5 m² (20 tapetes, R$ 74,50) → venda 3 m² (12 tapetes, R$ 44,70) → venda 7 m² (28 tapetes, R$ 104,30) → estoque 85 m² (340 tapetes); total do dia 15 m², 60 tapetes, R$ 223,50. Também testa bloqueio de estoque negativo, entrada, ajuste com justificativa, estorno (sem duplicar) e isolamento entre usuários.
-
-## Tecnologias
-React 19 · Vite · vite-plugin-pwa · Supabase (Postgres + Auth) · jsPDF · ExcelJS · Vitest + PGlite
+> A pasta `supabase/` guarda a versão antiga com banco online e login; o app atual não usa mais.

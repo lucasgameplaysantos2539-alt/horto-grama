@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { iniciarEstoque } from '../lib/api.js';
 import { hojeISO, formatarM2, formatarTapetes } from '../lib/calc.js';
-import { Botao, Campo, CampoQuantidade, Topo } from '../ui.jsx';
+import { Botao, BotaoArquivo, Campo, CampoQuantidade, Topo } from '../ui.jsx';
+import { restaurarBackup } from '../lib/local.js';
 
 export default function EstoqueInicial({ onPronto }) {
   const [q, setQ] = useState({ tapetes: null, erro: null });
@@ -17,6 +18,12 @@ export default function EstoqueInicial({ onPronto }) {
     catch (e) { setErro(e.message); setCarregando(false); }
   };
 
+  const restaurar = async (texto) => {
+    setErro('');
+    try { const r = restaurarBackup(texto); await onPronto(`Backup restaurado: ${r.movimentacoes} movimentações.`); }
+    catch (e) { setErro(e.message); }
+  };
+
   return (
     <>
       <Topo titulo="Estoque inicial" />
@@ -24,6 +31,7 @@ export default function EstoqueInicial({ onPronto }) {
         <div className="boas-vindas-card">
           <h2>Bem-vindo! 🌱</h2>
           <p>Para começar, informe quanta grama existe hoje no horto. Esse valor será a base de todos os cálculos.</p>
+          <p className="texto-suave">Sem login e sem senha: tudo fica salvo neste celular e funciona sem internet.</p>
         </div>
         <CampoQuantidade rotulo="Quantidade total disponível" atalhos={[100, 200, 500, 1000]} onChange={setQ} autoFocus />
         {q.tapetes != null && (
@@ -34,6 +42,10 @@ export default function EstoqueInicial({ onPronto }) {
         <Campo rotulo="Observação (opcional)"><input value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: contagem feita por João" /></Campo>
         {erro && <p className="erro">{erro}</p>}
         <Botao carregando={carregando} onClick={salvar} disabled={q.tapetes == null}>Salvar estoque inicial</Botao>
+
+        <h3 className="secao">Já usava o app em outro celular?</h3>
+        <p className="texto-suave">Escolha o arquivo de backup (.json) para trazer o estoque e todo o histórico.</p>
+        <BotaoArquivo onTexto={restaurar}>📂 Restaurar backup</BotaoArquivo>
       </main>
     </>
   );
