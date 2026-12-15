@@ -6,6 +6,13 @@ const ROTULO = { inicial: 'Estoque inicial', entrada: 'Entrada', saida: 'Saída'
 const VERDE = [46, 125, 50];
 
 function baixar(blob, nome) {
+  // Dentro do APK Android não existe "download": entrega o arquivo para o app abrir/compartilhar.
+  if (window.Android?.salvarArquivo) {
+    const leitor = new FileReader();
+    leitor.onload = () => window.Android.salvarArquivo(nome, String(leitor.result).split(',')[1], blob.type || 'application/octet-stream');
+    leitor.readAsDataURL(blob);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: nome });
   document.body.appendChild(a); a.click(); a.remove();
@@ -46,7 +53,7 @@ export async function pdfDiario(r, movs) {
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70 } },
   });
   if (movs.length) autoTable(doc, { ...estiloTabela, startY: doc.lastAutoTable.finalY + 8, head: [CAB_MOV], body: linhasMov(movs) });
-  doc.save(`relatorio-diario-${r.dia}.pdf`);
+  baixar(doc.output('blob'), `relatorio-diario-${r.dia}.pdf`);
 }
 
 export async function pdfMensal(r, movs) {
@@ -83,7 +90,7 @@ export async function pdfMensal(r, movs) {
     doc.setFontSize(12); doc.text('Movimentações do mês', 14, 16);
     autoTable(doc, { ...estiloTabela, startY: 20, head: [CAB_MOV], body: linhasMov(movs), styles: { fontSize: 7.5 } });
   }
-  doc.save(`relatorio-mensal-${r.mes}.pdf`);
+  baixar(doc.output('blob'), `relatorio-mensal-${r.mes}.pdf`);
 }
 
 async function novaPlanilha() {

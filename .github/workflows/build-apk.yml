@@ -1,0 +1,71 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Testar e compilar o app web
+        run: |
+          npm ci
+          npm test
+          APK=1 npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Colocar o app dentro do Android
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -r dist/. android/app/src/main/assets/
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Restaurar chave de assinatura
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then printf '%s' "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > android/app/release.jks; fi
+
+      - name: Compilar APK
+        working-directory: android
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk HortoGrama.apk
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Horto Grama v1.0.${{ github.run_number }}
+          body: |
+            APK do app **Horto · Grama** (controle de estoque e vendas de grama).
+            Baixe o arquivo **HortoGrama.apk** abaixo e instale no celular Android.
+            Também funciona direto no navegador: https://lucasgameplaysantos2539-alt.github.io/horto-grama/
+          files: HortoGrama.apk
+          make_latest: true

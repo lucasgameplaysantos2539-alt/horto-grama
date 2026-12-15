@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // No APK Android o app já vem instalado: sem service worker.
+      disable: process.env.APK === '1',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icone.svg', 'apple-touch-icon-180x180.png'],
       manifest: {

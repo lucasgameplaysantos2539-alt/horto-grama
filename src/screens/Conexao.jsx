@@ -39,6 +39,7 @@ export default function Conexao({ onPronto }) {
         {erro && <p className="erro">{erro}</p>}
         <Botao type="submit" carregando={testando}>Conectar</Botao>
         <button type="button" className="link" onClick={() => { entrarModoDemo(); onPronto(); }}>Só quero experimentar (modo demonstração)</button>
+        {!window.Android && <a className="link centro-texto" href="https://github.com/lucasgameplaysantos2539-alt/horto-grama/releases/latest/download/HortoGrama.apk">📱 Baixar o app para Android (APK)</a>}
       </form>
     </div>
   );

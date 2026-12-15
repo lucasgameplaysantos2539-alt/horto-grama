@@ -7,6 +7,13 @@ Aplicativo web (PWA) para controlar o estoque e as vendas de grama de um horto, 
 - Banco de dados **Supabase** (Postgres), com login e segurança por usuário
 - Instalável na tela inicial do Android
 
+## Baixar
+
+- **App Android (APK):** [HortoGrama.apk](https://github.com/lucasgameplaysantos2539-alt/horto-grama/releases/latest/download/HortoGrama.apk) — ou veja em **Releases**, à direita.
+- **No navegador:** <https://lucasgameplaysantos2539-alt.github.io/horto-grama/>
+
+Cada push na `main` gera um APK novo em Releases e atualiza o site.
+
 ## Funcionalidades
 
 | Tela | O que faz |

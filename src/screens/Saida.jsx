@@ -86,7 +86,8 @@ export default function Saida({ estoque, atualizar, avisar, voltar }) {
 
 export async function compartilhar(texto, avisar) {
   try {
-    if (navigator.share) await navigator.share({ text: texto });
+    if (window.Android?.compartilharTexto) window.Android.compartilharTexto('Horto · Grama', texto);
+    else if (navigator.share) await navigator.share({ text: texto });
     else { await navigator.clipboard.writeText(texto); avisar('Texto copiado.'); }
   } catch { /* usuário cancelou */ }
 }

@@ -33,6 +33,15 @@ export default function App() {
     return () => window.removeEventListener('hashchange', f);
   }, []);
 
+  // Botão "voltar" do celular no APK: volta para o painel antes de fechar o app.
+  useEffect(() => {
+    window.onAndroidBack = () => {
+      if (document.querySelector('.modal-fundo')) { document.querySelector('.modal-fundo').click(); return true; }
+      if (telaAtual() !== 'painel') { window.history.back(); return true; }
+      return false;
+    };
+  }, []);
+
   const ir = useCallback((t) => { window.location.hash = t === 'painel' ? '' : t; if (t === 'painel') setTela('painel'); }, []);
   const voltar = useCallback(() => { if (window.history.length > 1 && telaAtual() !== 'painel') window.history.back(); else ir('painel'); }, [ir]);
   const avisar = useCallback((texto, extra = {}) => setToast({ texto, ...extra, id: Date.now() }), []);
