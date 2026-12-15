@@ -51,6 +51,7 @@ export default function Painel({ estoque, resumo, atualizar, avisar, ir }) {
           <button onClick={() => ir('historico')}><span>📜</span>Histórico</button>
           <button onClick={() => ir('ajuste')}><span>⚖️</span>Ajustar estoque</button>
         </div>
+        <button className="botao-novo-estoque" onClick={() => ir('limpar')}>🔄 Chegou estoque novo? Começar do zero</button>
 
         {resumo?.ultimas?.length > 0 && (
           <>

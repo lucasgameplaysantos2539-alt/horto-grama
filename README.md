@@ -26,6 +26,7 @@ Cada push na `main` gera um APK novo em Releases e atualiza o site.
 | **Relatório mensal** | Totais, média diária, dias de maior movimento, gráfico por dia · **PDF e Excel** |
 | **Histórico** | Todas as movimentações, filtro por período, tipo e busca · Excel |
 | **Ajustar estoque** | Conferência física: informa o real, o app calcula a diferença e exige justificativa |
+| **Novo estoque** | Quando chega estoque novo: apaga o histórico velho e começa do zero (ou só limpa o histórico mantendo o estoque), com backup antes e pergunta de confirmação |
 | **Configurações** | Preço do m², alerta de estoque baixo, backup (JSON / Excel), **restaurar backup**, apagar dados |
 
 ### Extras de qualidade de vida

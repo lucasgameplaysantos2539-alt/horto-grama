@@ -116,6 +116,25 @@ export function restaurarBackup(texto) {
   return { movimentacoes: movs.length, saldo };
 }
 
+/**
+ * Apaga o histórico de movimentações e começa um novo ciclo.
+ * - novoTapetes = null  → mantém o estoque atual como ponto de partida;
+ * - novoTapetes = número → começa com o estoque novo informado (o velho é descartado).
+ * Preço do m² e alerta de estoque baixo são mantidos.
+ */
+export async function limparHistorico(novoTapetes, obs) {
+  const s = ler();
+  if (!s.estoque) throw new Error('Cadastre o estoque inicial primeiro.');
+  const inicio = novoTapetes == null ? s.estoque.saldo_tapetes : novoTapetes;
+  if (!Number.isInteger(inicio) || inicio < 0) throw new Error('Quantidade inválida.');
+  const agora = new Date();
+  const n = { estoque: { ...s.estoque, saldo_tapetes: 0, iniciado_em: agora.toISOString() }, movs: [], proximo: 1 };
+  const texto = obs?.trim() || (novoTapetes == null ? 'Histórico apagado — estoque mantido' : 'Novo estoque — histórico anterior apagado');
+  const m = movimentar(n, 'inicial', inicio, 0, texto, { data_ref: `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}` });
+  gravar(n);
+  return copia(m);
+}
+
 /** Apaga todos os dados deste aparelho. */
 export function apagarTudo() { localStorage.removeItem(CHAVE); }
 

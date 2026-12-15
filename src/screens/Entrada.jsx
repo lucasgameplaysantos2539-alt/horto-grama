@@ -3,7 +3,7 @@ import { registrarEntrada } from '../lib/api.js';
 import { formatarM2, formatarTapetes } from '../lib/calc.js';
 import { Botao, Campo, CampoQuantidade, Topo } from '../ui.jsx';
 
-export default function Entrada({ estoque, atualizar, avisar, voltar }) {
+export default function Entrada({ estoque, atualizar, avisar, voltar, ir }) {
   const [q, setQ] = useState({ tapetes: null, erro: null });
   const [obs, setObs] = useState('');
   const [erro, setErro] = useState('');
@@ -36,6 +36,7 @@ export default function Entrada({ estoque, atualizar, avisar, voltar }) {
         <p className="texto-suave">Data e horário são registrados automaticamente.</p>
         {erro && <p className="erro">{erro}</p>}
         <Botao carregando={carregando} onClick={salvar} disabled={!t}>Adicionar ao estoque</Botao>
+        <button className="link" onClick={() => ir('limpar')}>Não quer somar ao estoque velho? Começar estoque novo →</button>
       </main>
     </>
   );

@@ -75,6 +75,7 @@ export default function Config({ estoque, atualizar, avisar, voltar }) {
         <BotaoArquivo onTexto={pedirRestauracao}>📂 Restaurar backup</BotaoArquivo>
 
         <h3 className="secao">Dados</h3>
+        <Botao variante="secundario" onClick={() => { window.location.hash = 'limpar'; }}>🔄 Novo estoque / apagar histórico</Botao>
         <button className="link suave" onClick={pedirApagar}>Apagar todos os dados deste celular</button>
         <p className="texto-suave centro-texto versao">Horto · Grama v2.0 · sem login, funciona offline</p>
       </main>

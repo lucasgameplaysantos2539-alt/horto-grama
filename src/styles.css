@@ -259,3 +259,15 @@ h1, h2, h3, p { margin: 0; }
 .aviso-backup > span:first-child { font-size: 1.5rem; }
 .aviso-backup b { display: block; }
 .aviso-backup small { display: block; opacity: .85; font-size: .82rem; margin-top: 2px; }
+
+/* Novo estoque / apagar histórico */
+.botao-novo-estoque { width: 100%; margin-top: 10px; padding: 14px; border-radius: 14px; border: 1px dashed var(--verde-escuro); background: transparent; color: var(--verde-escuro); font: inherit; font-weight: 700; cursor: pointer; }
+.botao-novo-estoque:active { background: var(--verde-claro); }
+.opcoes-limpar { display: grid; gap: 10px; margin-bottom: 16px; }
+.opcoes-limpar label { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #fff; border: 2px solid transparent; cursor: pointer; }
+.opcoes-limpar label.ativo { border-color: var(--verde-escuro); }
+.opcoes-limpar input { margin-top: 4px; width: 20px; height: 20px; accent-color: var(--verde-escuro); flex: none; }
+.opcoes-limpar b { display: block; }
+.opcoes-limpar small { display: block; color: #5b6b5b; margin-top: 2px; font-size: .85rem; }
+.link.inline { display: inline; padding: 0; margin: 0; font-size: inherit; }
+.modal-texto p { margin: 0 0 8px; }

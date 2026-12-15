@@ -12,6 +12,7 @@ import Ajuste from './screens/Ajuste.jsx';
 import Relatorios from './screens/Relatorios.jsx';
 import Historico from './screens/Historico.jsx';
 import Config from './screens/Config.jsx';
+import Limpar from './screens/Limpar.jsx';
 
 // Navegação simples por hash (#saida, #relatorios...) — o botão "voltar" do Android funciona.
 const telaAtual = () => window.location.hash.replace('#', '') || 'painel';
@@ -72,7 +73,7 @@ export default function App() {
   else if (estoque === null) conteudo = erroCarga ? <ErroCarga msg={erroCarga} onTentar={atualizar} /> : <EstoqueInicial onPronto={async (msg) => { await atualizar(); avisar(msg || 'Estoque inicial cadastrado! 🌱', { tipo: 'ok' }); }} />;
   else {
     const p = { estoque, resumo, atualizar, avisar, ir, voltar };
-    const telas = { saida: Saida, entrada: Entrada, ajuste: Ajuste, relatorios: Relatorios, historico: Historico, config: Config };
+    const telas = { saida: Saida, entrada: Entrada, ajuste: Ajuste, relatorios: Relatorios, historico: Historico, config: Config, limpar: Limpar };
     const Tela = telas[tela] || Painel;
     conteudo = <>{erroCarga && <div className="faixa-erro" onClick={atualizar}>⚠️ {erroCarga} — toque para tentar de novo</div>}<Tela key={tela} {...p} /></>;
   }
